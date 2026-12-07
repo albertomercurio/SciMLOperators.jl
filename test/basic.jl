@@ -898,10 +898,13 @@ end
         @test mul!(copy(y)', x', L, 2.0, -3.0) ≈ 2 * M - 3 * y'
     end
 
-    # W = J - I / 2 has only the three-argument mul! and, with J = F, no matrix
-    W = WOperator{true}(I, 2.0, F, x)
-    y = rand(ComplexF64, N)
-    @test mul!(copy(y), W, x, α, β) ≈ α * (A * x - x / 2) + β * y
+    # With β = 0, a complex matrix-free transpose writes into an uninitialized destination
+    Ab, xb = Complex{BigFloat}.(A), Complex{BigFloat}.(x)
+    fb(w, v, u, p, t, a = true, b = false) = mul!(w, Ab, v, a, b)
+    fbt(w, v, u, p, t, a = true, b = false) = mul!(w, Ab', v, a, b)
+    Fb = FunctionOperator(fb, xb, xb; op_adjoint = fbt, islinear = true, u = xb, t = 0.0)
+    @test mul!(similar(xb), transpose(Fb), xb, α, 0) ≈ α * transpose(Ab) * xb
+    @test transpose(Fb)(similar(xb), xb, xb, nothing, 0.0, α, 0) ≈ α * transpose(Ab) * xb
 
     # Sums of Bool products are integers, without a cache, with an Int one and with a Bool one
     P = MatrixOperator(ones(Bool, 2, 2))

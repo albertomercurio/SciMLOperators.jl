@@ -16,7 +16,7 @@ function LinearAlgebra.mul!(
         u::AbstractVecOrMat,
         L::AbstractSciMLOperator
     )
-    op = (u isa Transpose) | (v isa Transpose) | (L' isa AdjointOperator) ? transpose : adjoint
+    op = (u isa Transpose) || (v isa Transpose) || (L' isa AdjointOperator) ? transpose : adjoint
     mul!(op(v), op(L), op(u))
     return v
 end
@@ -29,7 +29,7 @@ function LinearAlgebra.mul!(
         α,
         β
     )
-    op = (u isa Transpose) | (v isa Transpose) | (L' isa AdjointOperator) ? transpose : adjoint
+    op = (u isa Transpose) || (v isa Transpose) || (L' isa AdjointOperator) ? transpose : adjoint
     mul!(op(v), op(L), op(u), op(α), op(β))
     return v
 end
@@ -260,7 +260,7 @@ function LinearAlgebra.mul!(w::AbstractVecOrMat, L::TransposedOperator, v::Abstr
     elseif isreal(L.L)
         mul!(w, L.L', v, α, β)
     else
-        conj!(w)
+        iszero(β) || conj!(w)
         mul!(w, L.L', conj(v), conj(α), conj(β))
         conj!(w)
     end

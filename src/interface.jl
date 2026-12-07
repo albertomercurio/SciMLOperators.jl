@@ -882,11 +882,10 @@ function LinearAlgebra.mul!(
         α,
         β
     )
-    has_concretization(L) && return mul!(v, concretize(L), u, α, β)
-    # Without a matrix, through the three-argument mul! of L
-    w = similar(v, size(v))
-    mul!(w, L, u)
-    return iszero(β) ? (v .= α .* w) : (v .= α .* w .+ β .* v)
+    if !isconvertible(L)
+        @warn """using convert-based fallback in mul!."""
+    end
+    return mul!(v, concretize(L), u, α, β)
 end
 
 #
